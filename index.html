@@ -1,0 +1,807 @@
+<!-- Created by Tajammal Hussain -->
+<!-- Author : Tajammal Hussain -->
+<!-- Thanks For Using My Bot -->
+<!DOCTYPE html>
+<html lang="si">
+
+<head>
+    <!-- Playables SDK -->
+    <script>
+        // Playables SDK v1.0.0
+        // Game lifecycle bridge: rAF-based game-ready detection + event communication
+        (function() {
+            'use strict';
+
+            // Idempotency: skip if already initialized (e.g., server-side injection
+            // followed by client-side inject-javascript via the Bloks webview component).
+            if (window.playablesSDK) return;
+
+            var HANDLER_NAME = 'playablesGameEventHandler';
+            var ANDROID_BRIDGE_NAME = '_MetaPlayablesBridge';
+            var RAF_FRAME_THRESHOLD = 3;
+
+            var gameReadySent = false;
+            var firstInteractionSent = false;
+            var errorSent = false;
+            var frameCount = 0;
+            var originalRAF = window.requestAnimationFrame;
+
+            // --- Transport Layer ---
+
+            function hasIOSBridge() {
+                return !!(window.webkit &&
+                    window.webkit.messageHandlers &&
+                    window.webkit.messageHandlers[HANDLER_NAME]);
+            }
+
+            function hasAndroidBridge() {
+                return !!(window[ANDROID_BRIDGE_NAME] &&
+                    typeof window[ANDROID_BRIDGE_NAME].postEvent === 'function');
+            }
+
+            function isInIframe() {
+                return !!(window.parent && window.parent !== window);
+            }
+
+            function sendEvent(eventName, payload) {
+                var message = {
+                    type: eventName,
+                    payload: payload || {},
+                    timestamp: Date.now()
+                };
+
+                if (hasIOSBridge()) {
+                    try {
+                        window.webkit.messageHandlers[HANDLER_NAME].postMessage(message);
+                    } catch (e) {
+                        /* ignore */
+                    }
+                    return;
+                }
+
+                if (hasAndroidBridge()) {
+                    try {
+                        var p = payload || {};
+                        p.__secureToken = window.__fbAndroidBridgeAuthToken || '';
+                        window[ANDROID_BRIDGE_NAME].postEvent(
+                            eventName,
+                            JSON.stringify(p)
+                        );
+                    } catch (e) {
+                        /* ignore */
+                    }
+                    return;
+                }
+
+                if (isInIframe()) {
+                    try {
+                        window.parent.postMessage(message, '*');
+                    } catch (e) {
+                        /* ignore */
+                    }
+                    return;
+                }
+            }
+
+            // --- rAF Game-Ready Detection ---
+
+            function onFrame() {
+                if (gameReadySent) return;
+
+                frameCount++;
+                if (frameCount >= RAF_FRAME_THRESHOLD) {
+                    gameReadySent = true;
+                    sendEvent('game_ready', {
+                        frame_count: frameCount,
+                        detected_at: Date.now()
+                    });
+                    return;
+                }
+
+                originalRAF.call(window, onFrame);
+            }
+
+            if (originalRAF) {
+                window.requestAnimationFrame = function(callback) {
+                    if (!gameReadySent) {
+                        return originalRAF.call(window, function(timestamp) {
+                            frameCount++;
+                            if (frameCount >= RAF_FRAME_THRESHOLD && !gameReadySent) {
+                                gameReadySent = true;
+                                sendEvent('game_ready', {
+                                    frame_count: frameCount,
+                                    detected_at: Date.now()
+                                });
+                            }
+                            callback(timestamp);
+                        });
+                    }
+                    return originalRAF.call(window, callback);
+                };
+            }
+
+            // --- First User Interaction Detection ---
+
+            function setupFirstInteractionDetection() {
+                var events = ['touchstart', 'mousedown', 'keydown'];
+
+                function onFirstInteraction() {
+                    if (firstInteractionSent) return;
+                    firstInteractionSent = true;
+                    sendEvent('user_interaction_start', null);
+
+                    for (var i = 0; i < events.length; i++) {
+                        document.removeEventListener(events[i], onFirstInteraction, true);
+                    }
+                }
+
+                for (var i = 0; i < events.length; i++) {
+                    document.addEventListener(events[i], onFirstInteraction, true);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', setupFirstInteractionDetection);
+            } else {
+                setupFirstInteractionDetection();
+            }
+
+            // --- Auto Error Capture ---
+
+            window.addEventListener('error', function(event) {
+                if (errorSent) return;
+                errorSent = true;
+                sendEvent('error', {
+                    message: event.message || 'Unknown error',
+                    source: event.filename || '',
+                    lineno: event.lineno || 0,
+                    colno: event.colno || 0,
+                    auto_captured: true
+                });
+            });
+
+            window.addEventListener('unhandledrejection', function(event) {
+                if (errorSent) return;
+                errorSent = true;
+                var reason = event.reason;
+                sendEvent('error', {
+                    message: (reason instanceof Error) ? reason.message : String(reason),
+                    type: 'unhandled_promise_rejection',
+                    auto_captured: true
+                });
+            });
+
+            // --- Public API ---
+
+            window.playablesSDK = {
+                complete: function(score) {
+                    sendEvent('game_ended', {
+                        score: score,
+                        completed: true
+                    });
+                },
+
+                error: function(message) {
+                    if (errorSent) return;
+                    errorSent = true;
+                    sendEvent('error', {
+                        message: message || 'Unknown error',
+                        auto_captured: false
+                    });
+                },
+
+                sendEvent: function(eventName, payload) {
+                    if (!eventName || typeof eventName !== 'string') return;
+                    sendEvent(eventName, payload);
+                }
+            };
+
+            // Kick off rAF detection in case no game code calls rAF immediately
+            if (originalRAF) {
+                originalRAF.call(window, onFrame);
+            }
+        })();
+    </script>
+    <script>
+        window.Intl = window.Intl || {};
+        Intl.t = function(s) {
+            return (Intl._locale && Intl._locale[s]) || s;
+        };
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kns Media Avurudu 2026 | සුබ අලුත් අවුරුද්දක්</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --maroon: #7B1E3B;
+            --deep-maroon: #5C1229;
+            --gold: #D4AF37;
+            --light-gold: #F4E4A8;
+            --orange: #E67E22;
+            --cream: #FFF8E7;
+        }
+
+        * {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Noto Sans Sinhala', sans-serif;
+            background-color: var(--cream);
+        }
+
+        .en {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(123, 30, 59, 0.95) 0%, rgba(92, 18, 41, 0.95) 100%),
+                url('https://images.unsplash.com/photo-1610375461246-83df859d849d?q=80&w=2034') center/cover;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(230, 126, 34, 0.1) 0%, transparent 50%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .petal {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--light-gold);
+            border-radius: 0 100% 0 100%;
+            opacity: 0.3;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+        }
+
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(123, 30, 59, 0.25);
+        }
+
+        .countdown-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .nakath-row:nth-child(even) {
+            background-color: rgba(212, 175, 55, 0.05);
+        }
+
+        .ritual-icon {
+            background: linear-gradient(135deg, var(--maroon), var(--deep-maroon));
+            box-shadow: 0 8px 16px rgba(123, 30, 59, 0.3);
+        }
+
+        .toast {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .sooriya-mandala {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            opacity: 0.05;
+            animation: rotate 120s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sooriya-mandala {
+                width: 300px;
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Hero Section -->
+    <section class="hero-bg min-h-screen flex items-center justify-center relative px-4 py-20">
+        <svg class="sooriya-mandala" viewBox="0 0 100 100" fill="var(--gold)">
+            <circle cx="50" cy="50" r="8" />
+            <g id="petals">
+                <ellipse cx="50" cy="20" rx="4" ry="12" />
+                <ellipse cx="50" cy="80" rx="4" ry="12" />
+                <ellipse cx="20" cy="50" rx="12" ry="4" />
+                <ellipse cx="80" cy="50" rx="12" ry="4" />
+                <ellipse cx="29" cy="29" rx="4" ry="12" transform="rotate(-45 29 29)" />
+                <ellipse cx="71" cy="71" rx="4" ry="12" transform="rotate(-45 71 71)" />
+                <ellipse cx="71" cy="29" rx="4" ry="12" transform="rotate(45 71 29)" />
+                <ellipse cx="29" cy="71" rx="4" ry="12" transform="rotate(45 29 71)" />
+            </g>
+        </svg>
+
+        <div id="petals-container"></div>
+
+        <div class="container mx-auto text-center z-10 relative max-w-5xl">
+            <div class="mb-6 inline-block">
+                <i class="fas fa-sun text-6xl md:text-7xl text-[#D4AF37] animate-pulse"></i>
+            </div>
+            <h1 class="text-5xl md:text-7xl lg:text-8xl font-extrabold text-white mb-4 glow-text">
+                KOULARAGAMA N/S අවුරුදු
+            </h1>
+            <p class="en text-2xl md:text-3xl text-[#F4E4A8] mb-8 font-semibold">KNS MEDIA අවුරුදු 2026</p>
+            <p class="text-xl md:text-2xl text-white/90 mb-12 leading-relaxed">
+                සිංහල හා දෙමළ අලුත් අවුරුද්දේ නැකත් චාරිත්‍ර හා සුබ වෙලාවන්<br>
+                <span class="en text-lg text-[#F4E4A8]">Sinhala & Tamil New Year Auspicious Times</span>
+            </p>
+
+            <!-- Countdown -->
+            <div class="mb-12">
+                <h3 class="text-white text-xl md:text-2xl mb-6 font-semibold">අලුත් අවුරුද්ද උදාවට තව</h3>
+                <div id="countdown" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 max-w-3xl mx-auto">
+                    <div class="countdown-box rounded-2xl p-4 md:p-6">
+                        <div id="days" class="text-4xl md:text-6xl font-bold text-[#D4AF37]">00</div>
+                        <div class="text-white/80 text-sm md:text-base mt-2">දින</div>
+                    </div>
+                    <div class="countdown-box rounded-2xl p-4 md:p-6">
+                        <div id="hours" class="text-4xl md:text-6xl font-bold text-[#D4AF37]">00</div>
+                        <div class="text-white/80 text-sm md:text-base mt-2">පැය</div>
+                    </div>
+                    <div class="countdown-box rounded-2xl p-4 md:p-6">
+                        <div id="minutes" class="text-4xl md:text-6xl font-bold text-[#D4AF37]">00</div>
+                        <div class="text-white/80 text-sm md:text-base mt-2">මිනිත්තු</div>
+                    </div>
+                    <div class="countdown-box rounded-2xl p-4 md:p-6">
+                        <div id="seconds" class="text-4xl md:text-6xl font-bold text-[#D4AF37]">00</div>
+                        <div class="text-white/80 text-sm md:text-base mt-2">තත්පර</div>
+                    </div>
+                    <p class="text-white/90 mt-6 text-lg">
+                        <i class="fas fa-calendar-alt mr-2 text-[#D4AF37]"></i>
+                        අප්‍රේල් 14, 2026 - පෙ.ව. 09:32 ට
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <a href="#nakath" class="bg-[#D4AF37] hover:bg-[#E67E22] text-[#5C1229] font-bold px-8 py-4 rounded-full text-lg transition-all duration-300 shadow-lg hover:shadow-xl">
+                        <i class="fas fa-list-ul mr-2"></i>නැකත් වෙලාවන් බලන්න
+                    </a>
+                    <button onclick="shareLink()" class="bg-white/10 hover:bg-white/20 text-white border-2 border-[#D4AF37] font-bold px-8 py-4 rounded-full text-lg transition-all duration-300 backdrop-blur-sm">
+                        <i class="fas fa-share-alt mr-2"></i>Share කරන්න
+                    </button>
+                </div>
+            </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="py-16 md:py-24 px-4 bg-white">
+        <div class="container mx-auto max-w-6xl">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl md:text-5xl font-bold text-[#7B1E3B] mb-4">අලුත් අවුරුද්ද යනු</h2>
+                <div class="w-24 h-1 bg-[#D4AF37] mx-auto"></div>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8 text-center">
+                <div class="p-6">
+                    <div class="text-5xl mb-4 text-[#E67E22]"><i class="fas fa-sun"></i></div>
+                    <h3 class="text-2xl font-bold text-[#7B1E3B] mb-3">සූර්ය සංක්‍රාන්තිය</h3>
+                    <p class="text-gray-700 leading-relaxed">සූර්යයා මීන රාශියේ සිට මේෂ රාශියට සංක්‍රාන්ති වන මොහොතේ නව වසරේ ආරම්භය සනිටුහන් වේ.</p>
+                </div>
+                <div class="p-6">
+                    <div class="text-5xl mb-4 text-[#E67E22]"><i class="fas fa-hands-praying"></i></div>
+                    <h3 class="text-2xl font-bold text-[#7B1E3B] mb-3">සංස්කෘතික උත්සවය</h3>
+                    <p class="text-gray-700 leading-relaxed">සිංහල හා දෙමළ ජනතාව සමගියෙන්, සතුටින්, චාරිත්‍ර වාරිත්‍ර සමඟ සමරන ජාතික උත්සවය.</p>
+                </div>
+                <div class="p-6">
+                    <div class="text-5xl mb-4 text-[#E67E22]"><i class="fas fa-seedling"></i></div>
+                    <h3 class="text-2xl font-bold text-[#7B1E3B] mb-3">නව ආරම්භයක්</h3>
+                    <p class="text-gray-700 leading-relaxed">පරණ සියලු දුක් කරදර අමතක කර, සුබ නැකත් මත නව කටයුතු ආරම්භ කරන සුබ මොහොත.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Nakath Table Section -->
+    <section id="nakath" class="py-16 md:py-24 px-4" style="background: linear-gradient(to bottom, var(--cream), #FFF);">
+        <div class="container mx-auto max-w-7xl">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl md:text-5xl font-bold text-[#7B1E3B] mb-4">2026 නැකත් ලිත</h2>
+                <p class="text-xl text-gray-600">අවුරුදු චාරිත්‍ර සඳහා සුබ නැකත් වෙලාවන්</p>
+                <div class="w-24 h-1 bg-[#D4AF37] mx-auto mt-4"></div>
+            </div>
+
+            <!-- Desktop Table -->
+            <div class="hidden md:block overflow-hidden rounded-2xl shadow-2xl bg-white">
+                <table class="w-full">
+                    <thead class="bg-gradient-to-r from-[#7B1E3B] to-[#5C1229] text-white">
+                        <tr>
+                            <th class="px-6 py-5 text-left text-lg font-bold">දිනය හා වේලාව</th>
+                            <th class="px-6 py-5 text-left text-lg font-bold">චාරිත්‍රය</th>
+                            <th class="px-6 py-5 text-left text-lg font-bold">වැදගත්කම</th>
+                            <th class="px-6 py-5 text-left text-lg font-bold">විස්තර</th>
+                        </tr>
+                    </thead>
+                    <tbody id="nakath-table-body">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mobile Cards -->
+            <div id="nakath-cards" class="md:hidden space-y-4">
+            </div>
+        </div>
+    </section>
+
+    <!-- Ritual Cards Section -->
+    <section class="py-16 md:py-24 px-4 bg-white">
+        <div class="container mx-auto max-w-7xl">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl md:text-5xl font-bold text-[#7B1E3B] mb-4">ප්‍රධාන අවුරුදු චාරිත්‍ර</h2>
+                <div class="w-24 h-1 bg-[#D4AF37] mx-auto"></div>
+            </div>
+
+            <div id="ritual-cards" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gradient-to-r from-[#5C1229] to-[#7B1E3B] text-white py-12 px-4">
+        <div class="container mx-auto max-w-6xl">
+            <div class="text-center">
+                <div class="mb-6">
+                    <i class="fas fa-om text-5xl text-[#D4AF37]"></i>
+                </div>
+                <h3 class="text-3xl md:text-4xl font-bold mb-4 text-[#F4E4A8]">සුබ අලුත් අවුරුද්දක් වේවා!</h3>
+                <p class="en text-lg mb-8 text-white/80">Happy Sinhala & Tamil New Year 2026</p>
+                <div class="flex justify-center gap-6 mb-8 text-2xl">
+                    <a href="#" class="hover:text-[#D4AF37] transition-colors"><i class="fab fa-facebook"></i></a>
+                    <a href="#" class="hover:text-[#D4AF37] transition-colors"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="hover:text-[#D4AF37] transition-colors"><i class="fab fa-twitter"></i></a>
+                </div>
+                <div class="border-t border-white/20 pt-6">
+                    <p class="text-white/70 text-sm">© 2026 Kns Media Avurudu | නිර්මාණය Mr Hashuu Coder</p>
+                    <p class="text-white/50 text-xs mt-2 en">All auspicious times based on Sri Lankan traditional Nakath Litha</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-6 right-6 bg-[#7B1E3B] text-white px-6 py-4 rounded-lg shadow-2xl z-50 toast">
+        <i class="fas fa-check-circle mr-2 text-[#D4AF37]"></i>
+        <span id="toast-message">Link එක copy කළා!</span>
+    </div>
+
+    <script>
+        // Nakath Data
+        const nakathData = [{
+                date: "මාර්තු 20",
+                time: "",
+                ritual: "පරණ අවුරුද්ද සඳහා නව සඳ බැලීම",
+                significance: "නව සඳ බැලීම",
+                details: "අලුත් අවුරුද්දට පෙර නව සඳ බැලීම",
+                icon: "fa-moon",
+                color: "#6366F1",
+                colorName: "සාමාන්‍ය",
+                direction: "-"
+            },
+            {
+                date: "අප්‍රේල් 13",
+                time: "",
+                ritual: "නූල බැදීමේ හා ස්නානය කිරීමේ නැකත",
+                significance: "පවිත්‍ර වීම",
+                details: "පරණ අවුරුද්දේ අවසන් ස්නානය",
+                icon: "fa-bath",
+                color: "#06B6D4",
+                colorName: "සාමාන්‍ය",
+                direction: "-"
+            },
+            {
+                date: "අප්‍රේල් 14",
+                time: "පෙ.ව 03:08 සිට ප.ව 03:56 දක්වා",
+                ritual: "පුණ්‍ය කාලය / නොනගතය",
+                significance: "පූජා කාලය",
+                details: "ආගමික කටයුතු වල නිරත වීම, ආහාර පිසීමෙන් වැළකීම",
+                icon: "fa-hands-praying",
+                color: "#D4AF37",
+                colorName: "සුදු",
+                direction: "-"
+            },
+            {
+                date: "අප්‍රේල් 14",
+                time: "පෙ.ව 09:32",
+                ritual: "අලුත් අවුරුදු උදාව",
+                significance: "නව වසරේ ආරම්භය",
+                details: "සූර්යයා මේෂ රාශියට සංක්‍රාන්ති වන මොහොත",
+                icon: "fa-sun",
+                color: "#E67E22",
+                colorName: "රතු",
+                direction: "නැගෙනහිර"
+            },
+            {
+                date: "අප්‍රේල් 14",
+                time: "පෙ.ව 10:51",
+                ritual: "ආහාර පිසීම හා ආහාර අනුභවය",
+                significance: "පළමු ආහාරය",
+                details: "වැඩිමහල්ලන්ට කිරිබත් කවා සෙත් පතා ආශිර්වාද ලබා ගැනීම",
+                icon: "fa-bowl-rice",
+                color: "#DC2626",
+                colorName: "රතු",
+                direction: "දකුණ"
+            },
+            {
+                date: "අප්‍රේල් 14",
+                time: "ප.ව 12:06",
+                ritual: "වැඩ ඇල්ලීම හා ගනුදෙනු කිරීම",
+                significance: "නව කටයුතු ඇරඹීම",
+                details: "ගොවිතැන හෝ ව්‍යාපාර කටයුතු ආරම්භ කිරීම",
+                icon: "fa-handshake",
+                color: "#DC2626",
+                colorName: "රතු",
+                direction: "දකුණ"
+            },
+            {
+                date: "අප්‍රේල් 15",
+                time: "පෙ.ව 06:55",
+                ritual: "හිස තෙල් ගෑම",
+                significance: "සෞඛ්‍යය හා ආයුබෝවන්",
+                details: "හිසට නානු ගා ස්නානය කොට වයස්ගතයිනට උක්තයෙන් ආශිර්වාද ලබාගැනීම",
+                icon: "fa-spa",
+                color: "#16A34A",
+                colorName: "කොළ",
+                direction: "නැගෙනහිර"
+            },
+            {
+                date: "අප්‍රේල් 20",
+                time: "පෙ.ව 06:27",
+                ritual: "රැකියා සඳහා පිටත්ව යාම",
+                significance: "නව වසරේ පළමු රැකියාව",
+                details: "කිරි, පැඟිරි සහිත දළ රස බොජුන් අනුභව කොට රැකියා සදහා පිටත්ව යාම",
+                icon: "fa-briefcase",
+                color: "#FFF",
+                colorName: "සුදු",
+                direction: "දකුණ",
+                border: true
+            },
+            {
+                date: "අප්‍රේල් 23",
+                time: "පෙ.ව 09:01",
+                ritual: "වැපිරීමේ නැකත",
+                significance: "කෘෂිකාර්මික කටයුතු",
+                details: "ගයෙහි යෙදී සිටින ජනතාවට සුබ නැකත මත බිත්තර වැපිරීම",
+                icon: "fa-wheat-awn",
+                color: "#FCD34D",
+                colorName: "රන්වන් / කහ",
+                direction: "උතුර"
+            }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            createPetals();
+            renderTable();
+            renderCards();
+            renderRitualCards();
+            startCountdown();
+        });
+
+        // Create falling petals animation
+        function createPetals() {
+            const container = document.getElementById('petals-container');
+            for (let i = 0; i < 15; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                petal.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(petal);
+            }
+        }
+
+        // Render table
+        function renderTable() {
+            const tbody = document.getElementById('nakath-table-body');
+            tbody.innerHTML = nakathData.map((item, idx) => `
+            <tr class="nakath-row border-b border-gray-100 hover:bg-[#FFF8E7] transition-colors">
+                <td class="px-6 py-5">
+                    <div class="font-semibold text-[#7B1E3B]">${item.date}</div>
+                    <div class="text-sm text-gray-600 mt-1">${item.time}</div>
+                </td>
+                <td class="px-6 py-5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: ${item.color}20;">
+                            <i class="fas ${item.icon}" style="color: ${item.color}"></i>
+                        </div>
+                        <span class="font-semibold text-gray-800">${item.ritual}</span>
+                    </div>
+                </td>
+                <td class="px-6 py-5 text-gray-700">${item.significance}</td>
+                <td class="px-6 py-5">
+                    <div class="text-gray-700">${item.details}</div>
+                    <div class="flex gap-2 mt-2 flex-wrap">
+                        ${item.colorName !== 'සාමාන්‍ය' ? `<span class="inline-block px-3 py-1 rounded-full text-xs font-semibold ${item.border ? 'border-2 border-gray-400' : ''}" style="background-color: ${item.color}; color: ${item.colorName === 'සුදු' ? '#333' : 'white'};"><i class="fas fa-tshirt mr-1"></i>${item.colorName}</span>` : ''}
+                        ${item.direction !== '-' ? `<span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[#7B1E3B] text-white"><i class="fas fa-compass mr-1"></i>${item.direction}</span>` : ''}
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+        }
+
+        // Render mobile cards
+        function renderCards() {
+            const container = document.getElementById('nakath-cards');
+            container.innerHTML = nakathData.map(item => `
+            <div class="bg-white rounded-2xl shadow-lg p-5 card-hover border-l-4" style="border-color: ${item.color}">
+                <div class="flex items-start gap-4 mb-3">
+                    <div class="w-14 h-14 rounded-xl ritual-icon flex items-center justify-center flex-shrink-0">
+                        <i class="fas ${item.icon} text-2xl text-[#D4AF37]"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-lg font-bold text-[#7B1E3B] mb-1">${item.ritual}</h4>
+                        <p class="text-sm text-gray-600">${item.significance}</p>
+                    </div>
+                <div class="space-y-2 text-sm">
+                    <div class="flex items-center gap-2 text-gray-700">
+                        <i class="fas fa-calendar text-[#E67E22] w-5"></i>
+                        <span class="font-semibold">${item.date} ${item.time}</span>
+                    </div>
+                    <div class="text-gray-600 leading-relaxed">${item.details}</div>
+                    <div class="flex gap-2 mt-3 flex-wrap">
+                        ${item.colorName !== 'සාමාන්‍ය' ? `<span class="inline-block px-3 py-1 rounded-full text-xs font-semibold ${item.border ? 'border-2 border-gray-400' : ''}" style="background-color: ${item.color}; color: ${item.colorName === 'සුදු' ? '#333' : 'white'};"><i class="fas fa-tshirt mr-1"></i>${item.colorName}</span>` : ''}
+                        ${item.direction !== '-' ? `<span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[#7B1E3B] text-white"><i class="fas fa-compass mr-1"></i>${item.direction}</span>` : ''}
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        }
+
+        // Render ritual cards
+        function renderRitualCards() {
+            const mainRituals = nakathData.filter(r => !['නව සඳ බැලීම', 'පවිත්‍ර වීම'].includes(r.significance));
+            const container = document.getElementById('ritual-cards');
+            container.innerHTML = mainRituals.map(item => `
+            <div class="bg-gradient-to-br from-white to-[#FFF8E7] rounded-2xl shadow-lg p-6 card-hover border border-[#F4E4A8]">
+                <div class="w-16 h-16 rounded-2xl ritual-icon flex items-center justify-center mb-4">
+                    <i class="fas ${item.icon} text-3xl text-[#D4AF37]"></i>
+                </div>
+                <h3 class="text-xl font-bold text-[#7B1E3B] mb-2">${item.ritual}</h3>
+                <div class="text-sm text-[#E67E22] font-semibold mb-3">
+                    <i class="fas fa-clock mr-1"></i>${item.date} - ${item.time}
+                </div>
+                <p class="text-gray-700 mb-4 leading-relaxed">${item.details}</p>
+                <div class="flex gap-2 flex-wrap">
+                    ${item.colorName !== 'සාමාන්‍ය' ? `<span class="inline-block px-3 py-1 rounded-lg text-xs font-semibold ${item.border ? 'border-2 border-gray-400' : ''}" style="background-color: ${item.color}; color: ${item.colorName === 'සුදු' ? '#333' : 'white'};">${item.colorName}</span>` : ''}
+                    ${item.direction !== '-' ? `<span class="inline-block px-3 py-1 rounded-lg text-xs font-semibold bg-[#7B1E3B] text-white">${item.direction}</span>` : ''}
+                </div>
+            </div>
+        `).join('');
+        }
+
+        // Countdown Timer
+        function startCountdown() {
+            // New Year Dawn: April 14, 2026 09:32 AM Sri Lanka time = 04:02 UTC
+            const targetDate = new Date('2026-04-14T04:02:00Z').getTime();
+
+            function updateCountdown() {
+                const now = new Date().getTime();
+                const distance = targetDate - now;
+
+                if (distance < 0) {
+                    document.getElementById('days').innerHTML = '00';
+                    document.getElementById('hours').innerHTML = '00';
+                    document.getElementById('minutes').innerHTML = '00';
+                    document.getElementById('seconds').innerHTML = '00';
+                    return;
+                }
+
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById('days').innerHTML = String(days).padStart(2, '0');
+                document.getElementById('hours').innerHTML = String(hours).padStart(2, '0');
+                document.getElementById('minutes').innerHTML = String(minutes).padStart(2, '0');
+                document.getElementById('seconds').innerHTML = String(seconds).padStart(2, '0');
+            }
+
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        }
+
+        // Share functionality
+        function shareLink() {
+            const url = window.location.href;
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Kns Media අවුරුදු 2026 - නැකත් ලිත',
+                    text: 'සිංහල හා දෙමළ අලුත් අවුරුද්දේ නැකත් වෙලාවන්',
+                    url: url
+                }).catch(err => console.log('Share cancelled'));
+            } else {
+                navigator.clipboard.writeText(url).then(() => {
+                    showToast('Link එක copy කළා!');
+                });
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>
+<!-- Telegram Link : https://t.me/OTPGETT -->
+<!-- Author : Tajammal Hussain-->
+<!-- Thanks For Using My Bot -->
